@@ -2,11 +2,6 @@
 import AppSidebarContent from '@/components/AppSidebarContent.vue'
 import AppTeamManager from '@/components/AppTeamManager.vue'
 import AppUserManager from '@/components/AppUserManager.vue'
-import Breadcrumb from '@/components/ui/breadcrumb/Breadcrumb.vue'
-import BreadcrumbItem from '@/components/ui/breadcrumb/BreadcrumbItem.vue'
-import BreadcrumbLink from '@/components/ui/breadcrumb/BreadcrumbLink.vue'
-import BreadcrumbList from '@/components/ui/breadcrumb/BreadcrumbList.vue'
-import Separator from '@/components/ui/separator/Separator.vue'
 import {
   Sidebar,
   SidebarFooter,
@@ -18,6 +13,7 @@ import SidebarMenuItem from '@/components/ui/sidebar/SidebarMenuItem.vue'
 import SidebarProvider from '@/components/ui/sidebar/SidebarProvider.vue'
 import SidebarTrigger from '@/components/ui/sidebar/SidebarTrigger.vue'
 import { Toaster } from '@/components/ui/sonner'
+import { Link } from '@inertiajs/vue3'
 import { useSeoMetaTags } from '@/composables/useSeoMetaTags.js'
 import 'vue-sonner/style.css'
 
@@ -36,6 +32,13 @@ useSeoMetaTags({
     <SidebarProvider>
       <Sidebar collapsible="icon">
         <SidebarHeader>
+          <Link href="/dashboard" class="desk-brand">
+            <img src="/images/logo.jpeg" alt="HillTop FM" />
+            <span class="desk-brand-copy">
+              <strong>104.7</strong>
+              <span class="desk-wordmark">HILL <em>TOP</em> FM</span>
+            </span>
+          </Link>
           <SidebarMenu>
             <SidebarMenuItem>
               <AppTeamManager
@@ -56,30 +59,17 @@ useSeoMetaTags({
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset>
-        <header
-          class="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12"
-        >
-          <div class="flex items-center gap-2 px-4">
-            <SidebarTrigger class="-ml-1" />
-            <Separator
-              orientation="vertical"
-              class="mr-2 h-4 hidden md:block"
-            />
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink>
-                    {{ title }}
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
+      <SidebarInset class="bg-transparent">
+        <div class="desk-frame">
+          <header class="desk-titlebar">
+            <SidebarTrigger />
+            <h1>{{ title }}</h1>
+            <span class="desk-lights" aria-hidden="true"><i /><i /><i /></span>
+          </header>
+          <div class="flex flex-1 flex-col gap-4 p-4">
+            <slot />
           </div>
-        </header>
-        <main class="flex flex-1 flex-col gap-4 p-4 pt-0">
-          <slot />
-        </main>
+        </div>
       </SidebarInset>
     </SidebarProvider>
   </div>

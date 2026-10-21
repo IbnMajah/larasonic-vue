@@ -16,10 +16,20 @@ final class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->withPersonalTeam()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => Hash::make('password'),
+        if (User::query()->where('email', 'test@example.com')->doesntExist()) {
+            User::factory()->withPersonalTeam()->create([
+                'name' => 'Test User',
+                'email' => 'test@example.com',
+                'password' => Hash::make('password'),
+                'role' => 'super_admin',
+                'is_approved' => true,
+                'approved_at' => now(),
+            ]);
+        }
+
+        $this->call([
+            ProgramSeeder::class,
+            ScheduleSeeder::class,
         ]);
     }
 }

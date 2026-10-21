@@ -21,6 +21,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\Channels\OneSignalChannel;
 use Knuckles\Camel\Extraction\ExtractedEndpointData;
 use Symfony\Component\HttpFoundation\Request as HttpFoundationRequest;
 
@@ -58,6 +60,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->configurePrisms();
         $this->configureScribeDocumentation();
         $this->configureRateLimiting();
+        $this->configureNotificationChannels();
     }
 
     /**
@@ -167,5 +170,15 @@ final class AppServiceProvider extends ServiceProvider
     private function configureRateLimiting(): void
     {
         RateLimiter::for('login-link', fn (Request $request) => $request->email ? Limit::perHour(5)->by($request->email) : Limit::perHour(5)->by($request->ip()));
+    }
+
+    /**
+     * Register custom notification channels.
+     */
+    private function configureNotificationChannels(): void
+    {
+        Notification::extend('onesignal', function ($app) {
+            return new OneSignalChannel();
+        });
     }
 }

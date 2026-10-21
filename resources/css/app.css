@@ -8,9 +8,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans:
-    Instrument Sans, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-    'Noto Color Emoji';
+  --font-sans: 'Pixel Operator', ui-sans-serif, system-ui, sans-serif;
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -115,83 +113,50 @@
 @layer utilities {
   body,
   html {
-    --font-sans:
-      'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-      'Noto Color Emoji';
+    --font-sans: 'Pixel Operator', ui-sans-serif, system-ui, sans-serif;
   }
 }
 
-:root {
-  --background: hsl(0 0% 100%);
-  --foreground: hsl(0 0% 3.9%);
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(0 0% 3.9%);
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(0 0% 3.9%);
-  --primary: hsl(0 0% 9%);
-  --primary-foreground: hsl(0 0% 98%);
-  --secondary: hsl(0 0% 92.1%);
-  --secondary-foreground: hsl(0 0% 9%);
-  --muted: hsl(0 0% 96.1%);
-  --muted-foreground: hsl(0 0% 45.1%);
-  --accent: hsl(0 0% 96.1%);
-  --accent-foreground: hsl(0 0% 9%);
-  --destructive: hsl(0 84.2% 60.2%);
-  --destructive-foreground: hsl(0 0% 98%);
-  --border: hsl(0 0% 92.8%);
-  --input: hsl(0 0% 89.8%);
-  --ring: hsl(0 0% 3.9%);
-  --chart-1: hsl(12 76% 61%);
-  --chart-2: hsl(173 58% 39%);
-  --chart-3: hsl(197 37% 24%);
-  --chart-4: hsl(43 74% 66%);
-  --chart-5: hsl(27 87% 67%);
-  --radius: 0.5rem;
-  --sidebar-background: hsl(0 0% 98%);
-  --sidebar-foreground: hsl(240 5.3% 26.1%);
-  --sidebar-primary: hsl(0 0% 10%);
-  --sidebar-primary-foreground: hsl(0 0% 98%);
-  --sidebar-accent: hsl(0 0% 94%);
-  --sidebar-accent-foreground: hsl(0 0% 30%);
-  --sidebar-border: hsl(0 0% 91%);
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
-  --sidebar: hsl(0 0% 98%);
-}
-
+:root,
 .dark {
-  --background: hsl(0 0% 3.9%);
-  --foreground: hsl(0 0% 98%);
-  --card: hsl(0 0% 3.9%);
-  --card-foreground: hsl(0 0% 98%);
-  --popover: hsl(0 0% 3.9%);
-  --popover-foreground: 0 0% 98%;
-  --primary: hsl(0 0% 98%);
-  --primary-foreground: hsl(0 0% 9%);
-  --secondary: hsl(0 0% 14.9%);
-  --secondary-foreground: hsl(0 0% 98%);
-  --muted: hsl(0 0% 16.08%);
-  --muted-foreground: hsl(0 0% 63.9%);
-  --accent: hsl(0 0% 14.9%);
-  --accent-foreground: hsl(0 0% 98%);
-  --destructive: hsl(0 84% 60%);
-  --destructive-foreground: hsl(0 0% 98%);
-  --border: hsl(0 0% 14.9%);
-  --input: hsl(0 0% 14.9%);
-  --ring: hsl(0 0% 83.1%);
-  --chart-1: hsl(220 70% 50%);
-  --chart-2: hsl(160 60% 45%);
-  --chart-3: hsl(30 80% 55%);
-  --chart-4: hsl(280 65% 60%);
-  --chart-5: hsl(340 75% 55%);
-  --sidebar-background: hsl(0 0% 7%);
-  --sidebar-foreground: hsl(0 0% 95.9%);
-  --sidebar-primary: hsl(360, 100%, 100%);
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(0 0% 15.9%);
-  --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-  --sidebar-border: hsl(0 0% 15.9%);
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
-  --sidebar: hsl(240 5.9% 10%);
+  /* HillTop FM mark: #FE4100, black, white. Peach is that orange on white. */
+  --background: #fff6f1;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #fe4100;
+  --primary-foreground: #ffffff;
+  --secondary: #ffe4d8;
+  --secondary-foreground: #000000;
+  --muted: #ffe4d8;
+  --muted-foreground: #000000;
+  --accent: #fe4100;
+  --accent-foreground: #ffffff;
+  --destructive: #fe4100;
+  --destructive-foreground: #ffffff;
+  --border: #000000;
+  --input: #000000;
+  --ring: #fe4100;
+  --chart-1: #fe4100;
+  --chart-2: #000000;
+  --chart-3: #ffe4d8;
+  --chart-4: #fff6f1;
+  --chart-5: #ffffff;
+  --radius: 0px;
+  --sidebar-background: #ffffff;
+  --sidebar-foreground: #000000;
+  --sidebar-primary: #fe4100;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ffe4d8;
+  --sidebar-accent-foreground: #000000;
+  --sidebar-border: #000000;
+  --sidebar-ring: #fe4100;
+  --sidebar: #ffffff;
+  --desk: #ffd8c8;
+  --ink: #000000;
+  --orange: #fe4100;
 }
 
 @layer base {
@@ -202,4 +167,228 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+@font-face {
+  font-family: 'Pixel Operator';
+  src: url('/fonts/PixelOperator.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pixel Operator';
+  src: url('/fonts/PixelOperatorHB.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pixel Operator';
+  src: url('/fonts/PixelOperatorHB.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pixel Operator';
+  src: url('/fonts/PixelOperator-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+html,
+body {
+  background: var(--desk);
+  color: var(--ink);
+  font-family: 'Pixel Operator', ui-sans-serif, system-ui, sans-serif;
+}
+
+.desk-frame {
+  margin: 12px 16px 16px 12px;
+  min-height: calc(100svh - 28px);
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  border: 1.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.desk-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 10px;
+  background: #fff;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.desk-titlebar h1 {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+}
+
+.desk-lights {
+  display: flex;
+  gap: 4px;
+}
+
+.desk-lights i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--ink);
+  background: #fff;
+}
+
+.desk-lights i:first-child {
+  background: var(--orange);
+}
+
+.desk-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.desk-brand img,
+.desk-logo {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.desk-logo {
+  width: 96px;
+  height: 96px;
+}
+
+.desk-brand strong,
+.desk-wordmark {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.desk-brand em,
+.desk-wordmark em {
+  background: var(--orange);
+  color: #fff;
+  font-style: normal;
+  padding: 0 3px;
+}
+
+.group[data-collapsible='icon'] .desk-brand-copy {
+  display: none;
+}
+
+.desk-frame a.rounded-lg {
+  border-radius: 0;
+  border: 1.5px solid var(--ink);
+  background: #fff;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+[data-sidebar='sidebar'] {
+  background: #fff;
+  border-right: 1.5px solid var(--ink);
+}
+
+.desk-nav-active [data-slot='sidebar-menu-button'] {
+  background: var(--orange);
+  color: #fff;
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+[data-slot='button']:not([data-variant='ghost']):not([data-variant='link']) {
+  border-radius: 0;
+  border: 1.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 60ms linear, box-shadow 60ms linear;
+}
+
+[data-slot='button']:not([data-variant='ghost']):not([data-variant='link']):active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+[data-slot='card'],
+[data-slot='dialog-content'],
+[data-slot='alert-dialog-content'],
+[data-slot='sheet-content'],
+[data-slot='popover-content'],
+[data-slot='dropdown-menu-content'],
+[data-slot='select-content'] {
+  border-radius: 0;
+  border: 1.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  background: #fff;
+}
+
+[data-slot='input'],
+[data-slot='textarea'],
+[data-slot='select-trigger'] {
+  border-radius: 0;
+  border: 1.5px solid var(--ink);
+  background: #fff;
+  box-shadow: none;
+}
+
+[data-slot='input']:focus,
+[data-slot='textarea']:focus,
+[data-slot='select-trigger']:focus {
+  border-color: var(--orange);
+  outline: none;
+  box-shadow: none;
+}
+
+[data-slot='badge'],
+[data-slot='tabs-list'],
+[data-slot='tabs-trigger'] {
+  border-radius: 0;
+}
+
+[data-slot='badge'] {
+  border: 1.5px solid var(--ink);
+}
+
+[data-slot='tabs-trigger'][data-state='active'] {
+  background: var(--orange);
+  color: #fff;
+  border: 1.5px solid var(--ink);
+}
+
+[data-slot='table'] {
+  border: 1.5px solid var(--ink);
+}
+
+[data-slot='table-row'] {
+  border-color: var(--ink);
+}
+
+[data-sonner-toast] {
+  border-radius: 0 !important;
+  border: 1.5px solid var(--orange) !important;
+  background: var(--ink) !important;
+  color: #fff !important;
+  font-family: 'Pixel Operator', sans-serif !important;
+  box-shadow: 4px 4px 0 var(--ink) !important;
 }

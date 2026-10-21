@@ -18,11 +18,11 @@ use function Illuminate\Support\defer;
 
 final class LoginLinkController extends Controller
 {
-    private const string RATE_LIMIT_PREFIX = 'login-link:';
+    private const RATE_LIMIT_PREFIX = 'login-link:';
 
-    private const int RATE_LIMIT_ATTEMPTS = 1;
+    private const RATE_LIMIT_ATTEMPTS = 1;
 
-    private const int EXPIRATION_TIME = 15;
+    private const EXPIRATION_TIME = 15;
 
     /**
      * Create a new magic link.

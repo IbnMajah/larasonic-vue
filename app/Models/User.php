@@ -6,31 +6,35 @@ namespace App\Models;
 
 use Filament\Panel;
 use Carbon\CarbonImmutable;
-use Laravel\Cashier\Billable;
 use Laravel\Jetstream\HasTeams;
-use Laravel\Cashier\Subscription;
 use Laravel\Sanctum\HasApiTokens;
 use Database\Factories\UserFactory;
 use Laravel\Jetstream\HasProfilePhoto;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\PersonalAccessToken;
+use App\Notifications\VerifyEmailOneSignal;
+// use Illuminate\Database\Eloquent\Collection;
 use Filament\Models\Contracts\FilamentUser;
 use Illuminate\Database\Eloquent\Collection;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Notifications\DatabaseNotificationCollection;
-
-use function Illuminate\Events\queueable;
 
 /**
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property string $role
  * @property CarbonImmutable|null $email_verified_at
+ * @property bool $is_approved
+ * @property CarbonImmutable|null $approved_at
+ * @property int|null $approved_by
  * @property string $password
  * @property string|null $remember_token
  * @property int|null $current_team_id
@@ -41,11 +45,16 @@ use function Illuminate\Events\queueable;
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property string|null $two_factor_confirmed_at
- * @property string|null $stripe_id
- * @property string|null $pm_type
- * @property string|null $pm_last_four
- * @property string|null $trial_ends_at
  * @property-read Team|null $currentTeam
+ * @property-read Collection<int, Program> $createdPrograms
+ * @property-read Collection<int, Program> $hostedPrograms
+ * @property-read Collection<int, Schedule> $createdSchedules
+ * @property-read Collection<int, Message> $assignedMessages
+ * @property-read Collection<int, MessageReply> $messageReplies
+ * @property-read Collection<int, TrackRequest> $approvedTrackRequests
+ * @property-read Collection<int, Advertisement> $createdAdvertisements
+ * @property-read Collection<int, Banner> $createdBanners
+ * @property-read Collection<int, SocialMediaLink> $createdSocialMediaLinks
  * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
  * @property-read Collection<int, OauthConnection> $oauthConnections
@@ -55,8 +64,6 @@ use function Illuminate\Events\queueable;
  * @property-read Collection<int, Team> $ownedTeamsBase
  * @property-read int|null $owned_teams_base_count
  * @property-read string $profile_photo_url
- * @property-read Collection<int, Subscription> $subscriptions
- * @property-read int|null $subscriptions_count
  * @property-read Membership|null $membership
  * @property-read Collection<int, Team> $teams
  * @property-read int|null $teams_count
@@ -81,8 +88,6 @@ use function Illuminate\Events\queueable;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User wherePmType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereProfilePhotoPath($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereRememberToken($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereStripeId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereTrialEndsAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereTwoFactorConfirmedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereTwoFactorRecoveryCodes($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereTwoFactorSecret($value)
@@ -92,14 +97,13 @@ use function Illuminate\Events\queueable;
  */
 final class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
-    use Billable;
     use HasApiTokens;
 
     /** @use HasFactory<UserFactory> */
     use HasFactory;
 
     use HasProfilePhoto;
-    use HasTeams  {
+    use HasTeams {
         ownedTeams as public ownedTeamsBase;
     }
     use Notifiable;
@@ -127,10 +131,6 @@ final class User extends Authenticatable implements FilamentUser, MustVerifyEmai
         'remember_token',
         'two_factor_recovery_codes',
         'two_factor_secret',
-        'stripe_id',
-        'pm_type',
-        'pm_last_four',
-        'trial_ends_at',
     ];
 
     /**
@@ -154,6 +154,123 @@ final class User extends Authenticatable implements FilamentUser, MustVerifyEmai
     }
 
     /**
+     * Get the programs created by the user.
+     *
+     * @return HasMany<Program, covariant $this>
+     */
+    public function createdPrograms(): HasMany
+    {
+        return $this->hasMany(Program::class, 'created_by');
+    }
+
+    /**
+     * Get the programs where the user is a host.
+     *
+     * @return BelongsToMany<Program>
+     */
+    public function hostedPrograms(): BelongsToMany
+    {
+        return $this->belongsToMany(Program::class, 'program_hosts')
+            ->withTimestamps();
+    }
+
+    /**
+     * Get the schedules created by the user.
+     *
+     * @return HasMany<Schedule, covariant $this>
+     */
+    public function createdSchedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class, 'created_by');
+    }
+
+    /**
+     * Get the messages assigned to the user.
+     *
+     * @return HasMany<Message, covariant $this>
+     */
+    public function assignedMessages(): HasMany
+    {
+        return $this->hasMany(Message::class, 'assigned_to');
+    }
+
+    /**
+     * Get the message replies by the user.
+     *
+     * @return HasMany<MessageReply, covariant $this>
+     */
+    public function messageReplies(): HasMany
+    {
+        return $this->hasMany(MessageReply::class, 'replied_by');
+    }
+
+    /**
+     * Get the track requests approved by the user.
+     *
+     * @return HasMany<TrackRequest, covariant $this>
+     */
+    public function approvedTrackRequests(): HasMany
+    {
+        return $this->hasMany(TrackRequest::class, 'approved_by');
+    }
+
+    /**
+     * Get the advertisements created by the user.
+     *
+     * @return HasMany<Advertisement, covariant $this>
+     */
+    public function createdAdvertisements(): HasMany
+    {
+        return $this->hasMany(Advertisement::class, 'created_by');
+    }
+
+    /**
+     * Get the banners created by the user.
+     *
+     * @return HasMany<Banner, covariant $this>
+     */
+    public function createdBanners(): HasMany
+    {
+        return $this->hasMany(Banner::class, 'created_by');
+    }
+
+    /**
+     * Get the social media links created by the user.
+     *
+     * @return HasMany<SocialMediaLink, covariant $this>
+     */
+    public function createdSocialMediaLinks(): HasMany
+    {
+        return $this->hasMany(SocialMediaLink::class, 'created_by');
+    }
+
+    /**
+     * Get the user who approved this user.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<User, covariant $this>
+     */
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'approved_by');
+    }
+
+    /**
+     * Check if the user is approved.
+     */
+    public function isApproved(): bool
+    {
+        return $this->is_approved === true;
+    }
+
+    /**
+     * Check if the user needs approval.
+     */
+    public function needsApproval(): bool
+    {
+        return $this->is_approved === false;
+    }
+
+    /**
      * Configure the panel access.
      */
     public function canAccessPanel(Panel $panel): bool
@@ -161,13 +278,13 @@ final class User extends Authenticatable implements FilamentUser, MustVerifyEmai
         return true;
     }
 
-    protected static function booted(): void
+    /**
+     * Send the email verification notification.
+     * Override to use OneSignal instead of default Laravel mail.
+     */
+    public function sendEmailVerificationNotification(): void
     {
-        self::updated(queueable(function (User $customer): void {
-            if ($customer->hasStripeId()) {
-                $customer->syncStripeCustomerDetails();
-            }
-        }));
+        $this->notify(new VerifyEmailOneSignal());
     }
 
     /**
@@ -179,6 +296,8 @@ final class User extends Authenticatable implements FilamentUser, MustVerifyEmai
     {
         return [
             'email_verified_at' => 'datetime',
+            'is_approved' => 'boolean',
+            'approved_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

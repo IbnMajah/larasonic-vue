@@ -1,7 +1,3 @@
-<script setup lang="ts">
-import { Icon } from '@iconify/vue'
-</script>
-
 <template>
-  <Icon icon="lucide:rocket" class="size-6" aria-hidden="true" />
+  <img src="/images/logo.jpeg" alt="HillTop FM 104.7" class="desk-logo" />
 </template>

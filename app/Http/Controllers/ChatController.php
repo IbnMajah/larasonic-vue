@@ -18,7 +18,7 @@ final class ChatController extends Controller
         $user = Auth::user();
 
         return Inertia::render('Chat/Index', [
-            'subscriptionEnabled' => $user->subscribed('Larasonic Pro ✨'),
+            'subscriptionEnabled' => true, // Subscription feature removed, always enabled
             'systemPrompt' => view('prompts.system')->render(),
             'models' => PrismServer::prisms()->pluck('name'),
         ]);

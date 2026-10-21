@@ -15,7 +15,6 @@ use Illuminate\Cache\RateLimiting\Limit;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use Illuminate\Support\Facades\RateLimiter;
-use App\Actions\User\ActiveOauthProviderAction;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 
 final class FortifyServiceProvider extends ServiceProvider
@@ -39,41 +38,40 @@ final class FortifyServiceProvider extends ServiceProvider
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower((string) $request->string(Fortify::username())) . '|' . $request->ip());
+            $throttleKey = Str::transliterate(Str::lower((string) $request->string(Fortify::username())).'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
         });
 
-        RateLimiter::for('two-factor', fn(Request $request) => Limit::perMinute(5)->by($request->session()->get('login.id')));
+        RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by($request->session()->get('login.id')));
 
         $this->configureLoginView();
     }
 
     private function configureLoginView(): void
     {
-        Fortify::loginView(fn() => Inertia::render('Auth/Login', [
-            'availableOauthProviders' => (new ActiveOauthProviderAction())->handle(),
+        Fortify::loginView(fn () => Inertia::render('Auth/Login', [
             'canResetPassword' => Route::has('password.request'),
             'status' => session('status'),
         ]));
 
-        Fortify::registerView(fn() => Inertia::render('Auth/Register'));
+        Fortify::registerView(fn () => Inertia::render('Auth/Register'));
 
-        Fortify::verifyEmailView(fn() => Inertia::render('Auth/VerifyEmail', [
+        Fortify::verifyEmailView(fn () => Inertia::render('Auth/VerifyEmail', [
             'status' => session('status'),
         ]));
 
-        Fortify::requestPasswordResetLinkView(fn() => Inertia::render('Auth/ForgotPassword', [
+        Fortify::requestPasswordResetLinkView(fn () => Inertia::render('Auth/ForgotPassword', [
             'status' => session('status'),
         ]));
 
-        Fortify::resetPasswordView(fn(Request $request) => Inertia::render('Auth/ResetPassword', [
+        Fortify::resetPasswordView(fn (Request $request) => Inertia::render('Auth/ResetPassword', [
             'email' => $request->input('email'),
             'token' => $request->route('token'),
         ]));
 
-        Fortify::twoFactorChallengeView(fn() => Inertia::render('Auth/TwoFactorChallenge'));
+        Fortify::twoFactorChallengeView(fn () => Inertia::render('Auth/TwoFactorChallenge'));
 
-        Fortify::confirmPasswordView(fn() => Inertia::render('Auth/ConfirmPassword'));
+        Fortify::confirmPasswordView(fn () => Inertia::render('Auth/ConfirmPassword'));
     }
 }

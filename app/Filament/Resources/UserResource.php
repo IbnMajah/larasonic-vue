@@ -48,11 +48,27 @@ final class UserResource extends Resource
                             ->unique(ignoreRecord: true)
                             ->maxLength(255)
                             ->placeholder('email@example.com'),
+                        Forms\Components\Select::make('role')
+                            ->label('Role')
+                            ->options([
+                                'super_admin' => 'Super Admin',
+                                'station_manager' => 'Station Manager',
+                                'program_director' => 'Program Director',
+                                'dj_host' => 'DJ/Host',
+                                'sales_manager' => 'Sales Manager',
+                                'content_manager' => 'Content Manager',
+                            ])
+                            ->required()
+                            ->default('dj_host')
+                            ->native(false)
+                            ->searchable(),
                         Forms\Components\TextInput::make('password')
                             ->password()
-                            ->required()
+                            ->required(fn (string $operation): bool => $operation === 'create')
                             ->minLength(8)
-                            ->placeholder('Min. 8 characters'),
+                            ->dehydrated(fn ($state) => filled($state))
+                            ->placeholder('Min. 8 characters')
+                            ->helperText('Leave blank to keep current password when editing'),
                     ])
                     ->columns(2),
             ]);
@@ -70,7 +86,32 @@ final class UserResource extends Resource
                     ->searchable()
                     ->sortable(),
 
+                Tables\Columns\TextColumn::make('role')
+                    ->label('Role')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'super_admin' => 'danger',
+                        'station_manager' => 'warning',
+                        'program_director' => 'info',
+                        'dj_host' => 'success',
+                        'sales_manager' => 'primary',
+                        'content_manager' => 'secondary',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'super_admin' => 'Super Admin',
+                        'station_manager' => 'Station Manager',
+                        'program_director' => 'Program Director',
+                        'dj_host' => 'DJ/Host',
+                        'sales_manager' => 'Sales Manager',
+                        'content_manager' => 'Content Manager',
+                        default => $state,
+                    })
+                    ->sortable()
+                    ->searchable(),
+
                 Tables\Columns\TextColumn::make('email_verified_at')
+                    ->label('Verified')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -86,6 +127,18 @@ final class UserResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                Tables\Filters\SelectFilter::make('role')
+                    ->label('Role')
+                    ->options([
+                        'super_admin' => 'Super Admin',
+                        'station_manager' => 'Station Manager',
+                        'program_director' => 'Program Director',
+                        'dj_host' => 'DJ/Host',
+                        'sales_manager' => 'Sales Manager',
+                        'content_manager' => 'Content Manager',
+                    ])
+                    ->multiple()
+                    ->native(false),
                 Tables\Filters\Filter::make('created_at')
                     ->form([
                         Forms\Components\DatePicker::make('created_from'),
@@ -110,9 +163,10 @@ final class UserResource extends Resource
                         )),
             ])
             ->actions([
+                Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
             ])
-            ->bulkActions([
-            ]);
+            ->bulkActions([]);
     }
 
     public static function getRelations(): array
@@ -126,6 +180,8 @@ final class UserResource extends Resource
     {
         return [
             'index' => Pages\ListUsers::route('/'),
+            'create' => Pages\CreateUser::route('/create'),
+            'edit' => Pages\EditUser::route('/{record}/edit'),
         ];
     }
 }
