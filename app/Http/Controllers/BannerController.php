@@ -126,6 +126,14 @@ final class BannerController extends Controller
 
     public function show(Banner $banner): Response
     {
+        $user = Auth::user();
+        $userRole = $user->role ?? 'dj_host';
+
+        $allowedRoles = ['super_admin', 'station_manager', 'sales_manager', 'content_manager'];
+        if (! in_array($userRole, $allowedRoles)) {
+            abort(403, 'Unauthorized access to banners.');
+        }
+
         $banner->load(['creator', 'updater', 'programs']);
 
         return Inertia::render('Banners/Show', [

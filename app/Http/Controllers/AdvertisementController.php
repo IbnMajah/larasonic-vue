@@ -30,8 +30,8 @@ final class AdvertisementController extends Controller
         // Search
         if ($request->has('search') && $request->search) {
             $query->where(function ($q) use ($request) {
-                $q->where('title', 'like', '%'.$request->search.'%')
-                    ->orWhere('description', 'like', '%'.$request->search.'%');
+                $q->where('title', 'like', '%' . $request->search . '%')
+                    ->orWhere('description', 'like', '%' . $request->search . '%');
             });
         }
 
@@ -97,7 +97,7 @@ final class AdvertisementController extends Controller
             'description' => 'nullable|string',
             'type' => 'required|in:banner,audio,video,text',
             'media_files' => 'nullable|array',
-            'media_files.*' => 'file|max:10240', // 10MB max per file
+            'media_files.*' => 'file|max:10240|mimes:jpg,jpeg,png,gif,webp,mp3,wav,ogg,m4a,mp4,webm,mov', // 10MB max per file
             'target_url' => 'nullable|url|max:500',
             'status' => 'required|in:draft,active,paused,expired',
             'start_date' => 'nullable|date',
@@ -136,6 +136,14 @@ final class AdvertisementController extends Controller
 
     public function show(Advertisement $advertisement): Response
     {
+        $user = Auth::user();
+        $userRole = $user->role ?? 'dj_host';
+
+        $allowedRoles = ['super_admin', 'station_manager', 'sales_manager', 'content_manager'];
+        if (! in_array($userRole, $allowedRoles)) {
+            abort(403, 'Unauthorized access to advertisements.');
+        }
+
         $advertisement->load(['creator', 'updater', 'programs']);
 
         return Inertia::render('Advertisements/Show', [
@@ -199,16 +207,21 @@ final class AdvertisementController extends Controller
         // Handle existing media files
         $existingMediaFiles = $advertisement->media_files ?? [];
 
-        // Remove files that are marked for deletion
+        // Only delete files that already belong to this advertisement.
         if ($request->has('remove_media_files') && is_array($request->remove_media_files)) {
-            foreach ($request->remove_media_files as $fileToRemove) {
-                // Extract the path from the URL
+            $filesToRemove = array_values(array_intersect(
+                $existingMediaFiles,
+                $request->remove_media_files,
+            ));
+
+            foreach ($filesToRemove as $fileToRemove) {
                 $path = str_replace('/storage/', '', parse_url($fileToRemove, PHP_URL_PATH));
                 if (Storage::disk('public')->exists($path)) {
                     Storage::disk('public')->delete($path);
                 }
-                $existingMediaFiles = array_filter($existingMediaFiles, fn ($file) => $file !== $fileToRemove);
             }
+
+            $existingMediaFiles = array_values(array_diff($existingMediaFiles, $filesToRemove));
         }
 
         // Merge existing and new files

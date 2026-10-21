@@ -123,6 +123,14 @@ final class ProgramController extends Controller
 
     public function show(Program $program): Response
     {
+        $user = Auth::user();
+        $userRole = $user->role ?? 'dj_host';
+
+        $allowedRoles = ['super_admin', 'station_manager', 'program_director', 'dj_host'];
+        if (! in_array($userRole, $allowedRoles)) {
+            abort(403, 'Unauthorized access to programs.');
+        }
+
         $program->load(['creator', 'hosts', 'schedules' => function ($query) {
             $query->latest()->limit(10);
         }]);
